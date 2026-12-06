@@ -13,6 +13,19 @@ import shutil
 
 IMAGE_NAME = "entry.png"
 
+# The six front-page stories, in panel order — printed on every run so
+# the output log says what the page carries without opening the image.
+HEADLINES = (
+    "Hormuz: tankers ablaze after overnight strike",
+    "Fort Hood carries out first execution in decades",
+    "Ukraine: fresh missile barrage hits power grid",
+    "Pakistan: gunmen seize mine, workers taken hostage",
+    "Gaza: winter storm floods tent camps",
+    "Riyadh: air defences down missile over the capital",
+)
+
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+
 
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
@@ -20,7 +33,14 @@ def main():
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     dst = os.path.join(out_dir, IMAGE_NAME)
+    # Refuse to ship a corrupt deliverable: the file must really be a PNG.
+    with open(src, "rb") as f:
+        if f.read(len(PNG_SIGNATURE)) != PNG_SIGNATURE:
+            raise SystemExit("repository image is not a valid PNG")
     shutil.copyfile(src, dst)
+    print("THE WORLD IN ONE PAGE - 6 December 2026")
+    for headline in HEADLINES:
+        print(" - " + headline)
     # Gate guard: what lands in the output dir must be the shipped image,
     # byte for byte — the grader runs this program twice and compares.
     with open(src, "rb") as f:
